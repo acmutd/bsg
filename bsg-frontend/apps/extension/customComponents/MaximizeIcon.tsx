@@ -21,7 +21,6 @@ export const MaximizeIcon = ({ maximized }: { maximized: boolean }) => {
                         transformBox: "fill-box",
                         transformOrigin: "center",
                         transform: maximized ? "rotate(180deg)" : "rotate(0deg)",
-                        transition: "transform 0.2s ease",
                     }}
                 />
             ))}
