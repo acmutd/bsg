@@ -65,7 +65,7 @@ export const Toolbar = () => {
 
     return (
         <>
-            <div className="flex h-8 px-2 border-b border-bsg-glass items-center justify-between min-w-0 shrink-0">
+            <div className="flex h-8 px-1 border-b border-bsg-glass items-center justify-between min-w-0 shrink-0">
                 <div className="flex gap-1">
                     <TooltipWrapper text="Previous Problem">
                         <Button
