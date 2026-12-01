@@ -5,6 +5,7 @@ import DefaultPopup from './defaultPopup';
 import { HeaderBar } from '@/customComponents/TabBar/HeaderBar';
 import { Sidebar } from '@/customComponents/TabBar/Sidebar';
 import { useIsFolded } from '@/hooks/useIsFolded';
+import { useIsMaximized } from '@/hooks/useIsMaximized';
 import { usePanelStore } from '@/stores/usePanelStore';
 import { Toolbar } from '@/customComponents/Toolbar/Toolbar';
 import { Footer } from '@/customComponents/Footer/Footer';
@@ -106,6 +107,7 @@ export default function App({ Component, pageProps }: AppProps) {
   const isDefaultPopup = (Component === DefaultPopup);
   const sessionReady = useSessionInit(!isDefaultPopup);
   const isFolded = useIsFolded();
+  const isMaximized = useIsMaximized();
   const setIsPanelHovered = usePanelStore(s => s.setIsPanelHovered);
   const isInRoom = useRoomStore(s => s.isInRoom);
   const { isActive, setIsActive } = useIsActive();
@@ -123,7 +125,7 @@ export default function App({ Component, pageProps }: AppProps) {
       if (event.key === '=' || event.code === 'NumpadAdd') {
         event.preventDefault();
         void messageScript('MAXIMIZE');
-      } else if (event.key === '-' || event.code === 'NumpadSubtract') {
+      } else if (!isMaximized && (event.key === '-' || event.code === 'NumpadSubtract')) {
         event.preventDefault();
         void messageScript(isFolded ? 'UNFOLD' : 'FOLD');
       }
@@ -131,7 +133,7 @@ export default function App({ Component, pageProps }: AppProps) {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isDefaultPopup, isFolded, sessionReady]);
+  }, [isDefaultPopup, isFolded, isMaximized, sessionReady]);
 
   useEffect(() => {
     setIsFolded(isFolded);

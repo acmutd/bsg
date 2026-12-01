@@ -249,7 +249,7 @@ export const HeaderBar = ({ isInRoom }: { isInRoom: boolean }) => {
                     <TooltipWrapper text="Fold" shortcuts={["Alt", "-"]}>
                         <Button
                             onClick={() => messageScript('FOLD')}
-                            className="rounded-[5px] p-0 h-6 w-6 flex items-center justify-center text-muted-foreground bg-transparent hover:bg-bsg-hover"
+                            className={`rounded-[5px] p-0 h-6 w-6 flex items-center justify-center text-muted-foreground bg-transparent hover:bg-bsg-hover ${isMaximized ? 'hidden' : ''}`}
                         >
                             <svg
                                 className="h-[1em] w-[1em]"
