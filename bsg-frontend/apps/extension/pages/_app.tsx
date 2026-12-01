@@ -115,6 +115,25 @@ export default function App({ Component, pageProps }: AppProps) {
   const setIsFolded = usePanelStore(s => s.setIsFolded);
 
   useEffect(() => {
+    if (isDefaultPopup || !sessionReady) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (!event.altKey || event.ctrlKey || event.metaKey) return;
+
+      if (event.key === '=' || event.code === 'NumpadAdd') {
+        event.preventDefault();
+        void messageScript('MAXIMIZE');
+      } else if (event.key === '-' || event.code === 'NumpadSubtract') {
+        event.preventDefault();
+        void messageScript(isFolded ? 'UNFOLD' : 'FOLD');
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isDefaultPopup, isFolded, sessionReady]);
+
+  useEffect(() => {
     setIsFolded(isFolded);
   }, [isFolded, setIsFolded]);
   
