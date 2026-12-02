@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 
-import { join } from "path";
+const { join } = require("path");
 
 module.exports = {
     darkMode: ["class"],

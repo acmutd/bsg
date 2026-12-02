@@ -14,3 +14,7 @@ node_modules/
 out/
 **/out/
 *.nosync
+
+# Local render toolchain; baked trophy assets live in the web app's public folder.
+/artifacts/tools/
+/artifacts/landing/trophy-render/

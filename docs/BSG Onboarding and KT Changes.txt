@@ -1,0 +1,86 @@
+BSG Onboarding and KT: changes from the original PDF
+
+Checked against GitHub main and the matching local checkout on November 30, 2026.
+Commit: 00c65d577b68d4d725b4bd848ac5fb6d9fc5aa21
+This is a source-code comparison, not a live end-to-end or deployment test.
+
+Original wording and section order are retained where accurate. The title is
+plain, without a rule underneath. The contents list is regenerated for the new
+pagination. The two diagrams are clickable images that open editable draw.io
+copies; there are no link captions. Boxes are sized closely to their text.
+The companion .drawio file contains System Architecture and Database Design.
+
+Original page 1: Update the snapshot date.
+
+Original pages 3-4, Features and Tech Stack:
+Add GitHub authentication, room leaderboards, cumulative leaderboard API,
+statistics, submission sync, Express/Passport, Redis queues, Caddy and deployment
+configuration. Keep regional leaderboards as planned; remove global leaderboard
+from the planned-only list because a cumulative leaderboard API exists.
+The remaining planned items are retained from the original roadmap, not a newly
+confirmed project commitment. Retain historical design motivation in the FAQ.
+Sources: server/src/config/passport.js, server/src/routes/submission.js,
+central-service/controllers/{leaderboard,statistics}.go; docker-compose.yml;
+.github/workflows/deployment.yaml; Caddyfile; Makefile.
+
+Original pages 4-6, Frontend setup and build:
+Clarify that npm workspaces are rooted at bsg-frontend/, and static extension
+files are in bsg-frontend/extension/. Include the assets package. Correct the
+build process: Next statically exports HTML and JavaScript first, then extension
+files are copied in. Give exact npm ci/build-extension and output paths.
+Retain path rewriting and inline-script extraction, with their actual scope.
+Sources: bsg-frontend/package.json; apps/extension/package.json,
+next.config.ts, replacementFileConfig.json, scripts/extract-inline.ts;
+bsg-frontend/packages/; bsg-frontend/apps/web/package.json.
+
+Original pages 6-7, Web app and extension behavior:
+Describe existing web pages and mocked dashboard data. Correct the popup's
+fixed Two Sum link and the iframe's position alongside the problem UI.
+Preserve the original Figma link without assuming access to its current content.
+Sources: bsg-frontend/apps/web/app/; apps/extension/hooks/useDefaultPopup.ts;
+apps/extension/pages/defaultPopup.tsx; bsg-frontend/extension/contentScript.js.
+
+Original pages 7-8, Backend and diagrams:
+Replace the four-component description with four application services plus
+Postgres and Redis. Add Express and worker roles, clarify Firebase versus
+session authentication, replace NGINX with Caddy, and show current service
+connections. The database diagram covers room/submission models, as in the
+original; mention other model groups in text. Remove Chat persistence and
+RoundProblem score fields; show polymorphic Submission ownership and the
+round_problems join table.
+Sources: docker-compose.yml; Caddyfile; server/src/index.js;
+central-service/controllers/user.go, services/rtc-client.go,
+services/submission-queue.go, models/; rtc-service/chatmanager/room.go;
+worker-service/main.go.
+
+Original page 9, Build and environment:
+Add the actual Docker Compose command and credential/configuration requirements.
+Clarify that .env.template has defaults as well as keys. Preserve MVC background
+link. Add queue/ and dto/ to the Central Service directory list.
+Sources: docker-compose.yml; .env.template; central-service/main.go;
+server/src/config/passport.js; server/src/index.js;
+bsg-frontend/apps/extension/lib/config.ts.
+
+Original page 10, Endpoints and events:
+Fix broken GET /me wording and leaderboard description. Remove the submission
+WIP marker and add active room, participants, round details, duration/end,
+problem selection, cumulative leaderboard and statistics routes. Explain Express
+routes and POST /submission. Replace nonexistent new-room-created with current
+new-submission, join-round, next-problem, admin-change and room-expired requests.
+Sources: central-service/controllers/; server/src/index.js, routes/submission.js;
+rtc-service/requests/ and response/response-types.go.
+
+Original pages 11-12, Worker, storage, deployment and FAQ:
+Replace obsolete Kafka and unused-worker descriptions with current Redis queue
+forwarding. The worker does not execute code or invoke the older LeetCode helpers.
+Describe current Redis uses and RTC in-memory history. Fill the empty deployment
+section using repository configuration, explicitly without claiming live checks.
+Update the Kafka/worker FAQ and web app status while keeping historical context.
+Sources: worker-service/main.go, leetcode-worker/;
+central-service/services/submission-queue.go, room.go, round.go;
+server/src/config/redis.js, index.js; rtc-service/chatmanager/room.go;
+.github/workflows/deployment.yaml; Caddyfile.
+
+Upload the .docx to Drive and open it with Google Docs. Choose File > Save as
+Google Docs to create a native Google document. Each diagram links directly
+to its editable draw.io copy; the .drawio file can also be opened in diagrams.net.
