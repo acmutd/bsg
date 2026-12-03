@@ -14,24 +14,12 @@ export default function TrophyScene({ paused, onReady }: { paused: boolean; onRe
   const volumeHost = useRef<HTMLDivElement>(null);
   const [volume, setVolume] = useState(false);
   const [webgl, setWebgl] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(true);
-  const [hidden, setHidden] = useState(false);
   useEffect(() => {
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReducedMotion(preference.matches);
-    update(); preference.addEventListener("change", update);
-    const visibility = () => setHidden(document.hidden);
-    visibility();
-    document.addEventListener("visibilitychange", visibility);
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("webgl2");
     setWebgl(Boolean(context));
     if (!context) onReady?.("fallback");
     context?.getExtension("WEBGL_lose_context")?.loseContext();
-    return () => {
-      preference.removeEventListener("change", update);
-      document.removeEventListener("visibilitychange", visibility);
-    };
   }, [onReady]);
   useEffect(() => {
     if (!volume) return;
@@ -67,9 +55,8 @@ export default function TrophyScene({ paused, onReady }: { paused: boolean; onRe
       try {
         const { mountTrophy } = await rendererModule;
         if (cancelled || expired || !volumeHost.current) return;
-        dispose = mountTrophy({
-          host: volumeHost.current, source, silhouette,
-          reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+        dispose = await mountTrophy({
+          host: volumeHost.current, image,
           paused,
           onContextLost: () => { dispose?.(); setVolume(false); onReady?.("fallback"); },
         });
@@ -107,7 +94,7 @@ export default function TrophyScene({ paused, onReady }: { paused: boolean; onRe
   return <div ref={trophy} className={`liquid-trophy${volume ? " has-volume" : ""}`} role="img" aria-label="Liquid-gold BSG trophy with a black code prompt">
     <div className="trophy-fallback">
     <svg className="trophy-base-art" viewBox="-10 -10 101 90" fill="none" aria-hidden="true"><defs><linearGradient id="trophy-gold" x1="0" x2="81" y1="0" y2="65" gradientUnits="userSpaceOnUse"><stop stopColor="#9b661e"/><stop offset=".25" stopColor="#f3d079"/><stop offset=".5" stopColor="#d7a13b"/><stop offset=".75" stopColor="#ffe394"/><stop offset="1" stopColor="#b87b20"/></linearGradient></defs><path d={silhouette} fill="url(#trophy-gold)" fillRule="evenodd"/></svg>
-    {webgl && <LiquidMetal className="paper-metal" image={image} colorBack="#00000000" colorTint="#eab94f" speed={paused || reducedMotion || hidden ? 0 : 0.11} frame={120} fit="contain" scale={1} repetition={2.8} softness={0.26} distortion={0.035} contour={0.22} shiftRed={0} shiftBlue={0} angle={65} maxPixelCount={1200000} minPixelRatio={1} webGlContextAttributes={shaderContext}/>}
+    {webgl && <LiquidMetal className="paper-metal" image={image} colorBack="#00000000" colorTint="#eab94f" speed={0} frame={1100} fit="contain" scale={1} repetition={2.8} softness={0.26} distortion={0.035} contour={0.22} shiftRed={0} shiftBlue={0} angle={65} maxPixelCount={1200000} minPixelRatio={1} webGlContextAttributes={shaderContext}/>}
     <svg className="trophy-code" viewBox="-10 -10 101 90" fill="none" aria-hidden="true"><path d={code} stroke="#080a07" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
     </div>
     <div ref={volumeHost} className="trophy-volume" aria-hidden="true" />

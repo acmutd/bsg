@@ -6,7 +6,7 @@ export default function LandingLoader() {
     <div className="landing-loader" role="status" aria-label="Loading BSG">
       <svg viewBox="0 0 80 80" aria-hidden="true">
         <defs>
-          <filter id={filter} x="-50%" y="-50%" width="200%" height="200%">
+          <filter id={filter} x="-50%" y="-50%" width="200%" height="200%" colorInterpolationFilters="sRGB">
             <feGaussianBlur in="SourceGraphic" stdDeviation="1.5" />
             <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" />
           </filter>

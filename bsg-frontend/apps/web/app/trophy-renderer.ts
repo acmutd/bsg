@@ -1,11 +1,11 @@
 import * as THREE from "three";
+import { toProcessedLiquidMetal } from "@paper-design/shaders";
+import { trophySurfaceShader, trophyBaseShader } from "./trophy-surface";
 import { mountTrophyMotion } from "./trophy-motion";
 
 type TrophyOptions = {
   host: HTMLDivElement;
-  source: HTMLCanvasElement;
-  silhouette: string;
-  reducedMotion: boolean;
+  image: string;
   paused: boolean;
   onContextLost: () => void;
 };
@@ -50,18 +50,28 @@ function studioEnvironment(renderer: THREE.WebGLRenderer) {
   return target;
 }
 
-function liquidGold(texture: THREE.CanvasTexture) {
+function liquidGold(texture: THREE.DataTexture, offset: THREE.Vector2) {
   const material = new THREE.MeshStandardMaterial({
     color: "#e8ba62", metalness: 1, roughness: .22, envMapIntensity: 1.1,
   });
   material.onBeforeCompile = shader => {
-    shader.uniforms.trophyLiquid = { value: texture };
+    Object.assign(shader.uniforms, {
+      u_image: { value: texture }, u_resolution: { value: new THREE.Vector2(512, 512) },
+      u_time: { value: 1.1 }, u_colorBack: { value: new THREE.Vector4(0, 0, 0, 0) },
+      u_colorTint: { value: new THREE.Vector4(234 / 255, 185 / 255, 79 / 255, 1) },
+      u_softness: { value: .26 }, u_repetition: { value: 2.8 },
+      u_shiftRed: { value: 0 }, u_shiftBlue: { value: 0 },
+      u_distortion: { value: .035 }, u_contour: { value: .22 },
+      u_angle: { value: 65 }, u_shape: { value: 0 }, u_isImage: { value: true },
+    });
+    shader.uniforms.trophySurfaceOffset = { value: offset };
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vTrophyPosition;\nvarying vec3 vTrophyNormal;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvTrophyPosition = position;\nvTrophyNormal = normal;");
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", `#include <common>
-        uniform sampler2D trophyLiquid;
+        ${trophySurfaceShader}
+        ${trophyBaseShader}
         varying vec3 vTrophyPosition;
         varying vec3 vTrophyNormal;
         float segmentDistance(vec2 p, vec2 a, vec2 b) {
@@ -70,9 +80,9 @@ function liquidGold(texture: THREE.CanvasTexture) {
         }
       `)
       .replace("#include <opaque_fragment>", `
-        // Preserve the original Paper surface on the front independently of camera angle.
-        vec2 liquidUV = vec2(.5 + vTrophyPosition.x / 101., .5 + (vTrophyPosition.y + 1.) / 101.);
-        vec3 liquidDisplay = texture2D(trophyLiquid, liquidUV).rgb;
+        // Evaluate the Paper reflection directly, keeping its contour anchored to the bowl.
+        vec2 liquidUV = vec2(.5 + vTrophyPosition.x / 101., .5 - (vTrophyPosition.y + 1.) / 90.);
+        vec3 liquidDisplay = mix(trophyGoldBase(vTrophyPosition.xy), trophyMetal(liquidUV), .54);
         vec3 liquid = pow(liquidDisplay, vec3(2.2));
         float front = smoothstep(.15, .7, normalize(vTrophyNormal).z);
         outgoingLight = mix(outgoingLight, liquid, front);
@@ -101,7 +111,8 @@ function liquidGold(texture: THREE.CanvasTexture) {
   return material;
 }
 
-export function mountTrophy({ host, source, silhouette, reducedMotion, paused, onContextLost }: TrophyOptions) {
+export async function mountTrophy({ host, image, paused, onContextLost }: TrophyOptions) {
+  const { imageData } = await toProcessedLiquidMetal(image);
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
   renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
@@ -118,34 +129,14 @@ export function mountTrophy({ host, source, silhouette, reducedMotion, paused, o
   camera.position.set(0, 0, 150);
   camera.lookAt(0, 0, 0);
 
-  // Composite the same SVG base and the same Paper effect used by the flat version.
-  const surface = document.createElement("canvas");
-  surface.width = surface.height = 512;
-  const context = surface.getContext("2d")!;
-  const outline = new Path2D(silhouette);
-  const texture = new THREE.CanvasTexture(surface);
-  // This custom shader samples raw display colors and manages its own conversion.
+  const texture = new THREE.DataTexture(imageData.data, imageData.width, imageData.height);
   texture.colorSpace = THREE.NoColorSpace;
-  texture.minFilter = THREE.LinearFilter;
+  texture.minFilter = texture.magFilter = THREE.LinearFilter;
   texture.generateMipmaps = false;
-  function updateSurface() {
-    context.clearRect(0, 0, 512, 512);
-    context.save();
-    const scale = 512 / 101;
-    context.setTransform(scale, 0, 0, scale, 10 * scale, 10 * scale + (512 - 90 * scale) / 2);
-    const gradient = context.createLinearGradient(0, 0, 81, 65);
-    [[0, "#9b661e"], [.25, "#f3d079"], [.5, "#d7a13b"], [.75, "#ffe394"], [1, "#b87b20"]].forEach(([stop, color]) => gradient.addColorStop(Number(stop), String(color)));
-    context.fillStyle = gradient;
-    context.fill(outline, "evenodd");
-    context.restore();
-    context.globalAlpha = .54;
-    context.drawImage(source, 0, 0, 512, 512);
-    context.globalAlpha = 1;
-    texture.needsUpdate = true;
-  }
-  updateSurface();
+  texture.needsUpdate = true;
 
-  const gold = liquidGold(texture);
+  const surfaceOffset = new THREE.Vector2();
+  const gold = liquidGold(texture, surfaceOffset);
   const polishedGold = new THREE.MeshStandardMaterial({ color: "#e9bf73", metalness: 1, roughness: .19, envMapIntensity: 1.1 });
   const innerGold = new THREE.MeshStandardMaterial({ color: "#b88a39", metalness: 1, roughness: .29, envMapIntensity: .85 });
   const trophy = new THREE.Group();
@@ -181,52 +172,36 @@ export function mountTrophy({ host, source, silhouette, reducedMotion, paused, o
   trophy.position.set(0, -1, 0);
   scene.add(trophy);
 
-  let frame = 0, disposed = false, lastSurface = 0, lastDraw = 0;
-  let motionAllowed = !reducedMotion && !paused;
-  let visible = !document.hidden;
-  const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-  function schedule() { if (!disposed && visible && !frame) frame = requestAnimationFrame(render); }
-  function render(now: number) {
-    frame = 0;
-    if (disposed || !visible) return;
-    if (motionAllowed && now-lastDraw < 1000/30) { schedule(); return; }
-    lastDraw = now;
-    // Match the original Paper surface's cadence while limiting GPU texture uploads.
-    if (!lastSurface || (motionAllowed && now-lastSurface > 1000/30)) { updateSurface(); lastSurface = now; }
-    renderer.render(scene, camera);
-    if (motionAllowed) schedule();
+  let disposed = false;
+  function draw() {
+    if (!disposed && !document.hidden) renderer.render(scene, camera);
   }
   function resize() {
     const size = Math.max(host.clientWidth, 1);
     renderer.setSize(size, size, false);
     camera.aspect = 1;
     camera.updateProjectionMatrix();
-    schedule();
+    draw();
   }
+  resize();
   const disposeMovement = mountTrophyMotion(pose => {
     trophy.rotation.set(.4 + pose.y*.06, -.16 + pose.x*.12, -.075 + pose.roll);
     trophy.position.set(pose.x*.35, -1 + pose.lift - pose.y*.25, 0);
-    schedule();
+    surfaceOffset.set(pose.x * .045, -pose.y * .035);
+    // Draw in the motion callback, without another RAF or a 30 fps throttle.
+    draw();
   }, paused);
-  function visibility() { visible = !document.hidden; if (visible) schedule(); else { cancelAnimationFrame(frame); frame = 0; } }
-  function motion() { motionAllowed = !preference.matches && !paused; schedule(); }
-  function contextLost(event: Event) { event.preventDefault(); cancelAnimationFrame(frame); frame = 0; onContextLost(); }
+  function contextLost(event: Event) { event.preventDefault(); onContextLost(); }
   const observer = new ResizeObserver(resize);
   observer.observe(host);
-  document.addEventListener("visibilitychange", visibility);
-  preference.addEventListener("change", motion);
   renderer.domElement.addEventListener("webglcontextlost", contextLost);
-  resize();
-  // One immediate render lets the component switch from its always-available fallback.
-  renderer.render(scene, camera);
+  // Compile the material before revealing the landing.
+  draw();
 
   return () => {
     disposed = true;
-    cancelAnimationFrame(frame);
     disposeMovement();
     observer.disconnect();
-    document.removeEventListener("visibilitychange", visibility);
-    preference.removeEventListener("change", motion);
     renderer.domElement.removeEventListener("webglcontextlost", contextLost);
     trophy.traverse(object => { if (object instanceof THREE.Mesh) object.geometry.dispose(); });
     [gold, polishedGold, innerGold].forEach(material => material.dispose());
