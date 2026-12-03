@@ -32,7 +32,7 @@
 .landing-nav {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr;
   align-items: center;
   height: 100px;
   padding: 0 4%;
@@ -50,7 +50,6 @@
   letter-spacing: -.03em;
 }
 .bsg-wordmark svg { width: 24px; height: 24px; color: #62af2e; }
-.how-link { justify-self: center; padding: 14px 10px; color: #a6ad9f; font-size: 14px; }
 .play-button {
   justify-self: end;
   display: inline-flex;
@@ -122,7 +121,7 @@
   height: 100%;
   isolation: isolate;
   filter: drop-shadow(0 24px 22px #0003);
-  transform: translate3d(var(--drift-x, 0px), var(--drift-y, 0px), 0) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) rotateZ(-4deg);
+  transform: translate3d(var(--drift-x, 0px), var(--drift-y, 0px), 0) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) rotateZ(calc(-4deg + var(--roll, 0deg)));
 }
 .liquid-trophy .paper-metal { position: absolute; inset: 0; z-index: 1; opacity: .54; }
 .liquid-trophy .paper-metal canvas { display: block; }
@@ -135,6 +134,15 @@
 .trophy-base-art, .trophy-code { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .trophy-base-art { z-index: 0; }
 .trophy-code { z-index: 2; }
+.cursor-liquid-trail {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  clip-path: path("M0 0");
+  background: #ffffff03;
+  contain: paint;
+}
 @keyframes wordmark-arrive {
   from { opacity: 0; transform: translate(-50%, 25px); }
   to { opacity: 1; transform: translate(-50%, 0); }
@@ -145,10 +153,9 @@
 }
 @media (max-width: 760px) {
   .bsg-landing { --scene-width: 90vw; --type-top: 27svh; }
-  .landing-nav { height: 88px; padding-inline: 6%; grid-template-columns: auto 1fr auto; gap: 10px; }
+  .landing-nav { height: 88px; padding-inline: 6%; gap: 10px; }
   .bsg-wordmark { font-size: 14px; gap: 5px; }
   .bsg-wordmark svg { width: 22px; height: 22px; }
-  .how-link { font-size: 14px; padding-inline: 0; }
   .play-button { min-width: 70px; padding: 10px 16px; }
   .hero-object { top: 29svh; bottom: auto; width: min(115vw, 76svh); }
   .hero-ground { width: 130vw; top: calc(14svh + min(92vw, 60.8svh)); bottom: auto; height: 28svh; }
@@ -159,4 +166,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .bsg-landing * { animation: none !important; transition: none !important; }
+  .cursor-liquid-trail { display: none; }
 }
+@media (pointer: coarse) { .cursor-liquid-trail { display: none; } }

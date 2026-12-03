@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { LiquidMetal } from "@paper-design/shaders-react";
+import { mountTrophyMotion } from "./trophy-motion";
 
 const silhouette = "M15 3H65.5C65.5 5.5 65.3 8 65 10.5H77.5Q80 10.5 80 13C79.9 30.5 74.2 37.5 56 39C52.6 43.4 48.6 45.8 44 46.4V58H55Q58 58 58 61V62Q58 65 55 65H26Q23 65 23 62V61Q23 58 26 58H37V46.3C32.4 45.8 28.2 43.3 24.5 39C6.2 37.5 .6 30.5 .5 13Q.5 10.5 3 10.5H15.6C15.2 8 15 5.5 15 3ZM64.4 15.5H74.9C74.4 26.6 70.9 31.5 60 33.3C62.6 27 63.9 20.5 64.4 15.5ZM16.4 15.5H5.6C6.1 26.6 9.7 31.5 20.5 33.3C18.2 27 16.9 20.5 16.4 15.5Z";
 const code = "M29.5 14L36.8326 21L29.5 28M42 28H52";
@@ -69,40 +70,21 @@ export default function TrophyScene({ paused }: { paused: boolean }) {
   }, [webgl, paused]);
   useEffect(() => {
     const element = trophy.current;
-    if (!element || volume || reducedMotion || paused || hidden || !window.matchMedia("(pointer: fine)").matches) return;
-    let targetX = 0, targetY = 0, currentX = 0, currentY = 0, frame = 0, last = 0;
-    function render(now: number) {
-      const delta = Math.min((now - last) / 1000, 0.05); last = now;
-      const blend = 1 - Math.exp(-6 * delta);
-      currentX += (targetX - currentX) * blend;
-      currentY += (targetY - currentY) * blend;
-      element.style.setProperty("--tilt-x", `${currentX.toFixed(3)}deg`);
-      element.style.setProperty("--tilt-y", `${currentY.toFixed(3)}deg`);
-      element.style.setProperty("--drift-x", `${(-currentY * .7).toFixed(3)}px`);
-      element.style.setProperty("--drift-y", `${(currentX * .6).toFixed(3)}px`);
-      if (Math.abs(targetX - currentX) + Math.abs(targetY - currentY) > 0.005) frame = requestAnimationFrame(render);
-      else frame = 0;
-    }
-    function schedule() { if (!frame) { last = performance.now(); frame = requestAnimationFrame(render); } }
-    function move(event: PointerEvent) {
-      if (event.pointerType !== "mouse") return;
-      targetX = Math.max(-1, Math.min(1, event.clientY / window.innerHeight * 2 - 1)) * 4;
-      targetY = Math.max(-1, Math.min(1, event.clientX / window.innerWidth * 2 - 1)) * -8;
-      schedule();
-    }
-    function reset() { targetX = 0; targetY = 0; schedule(); }
-    window.addEventListener("pointermove", move, { passive: true });
-    document.documentElement.addEventListener("pointerleave", reset);
-    window.addEventListener("blur", reset);
+    if (!element || volume) return;
+    const dispose = mountTrophyMotion(pose => {
+      element.style.setProperty("--tilt-x", `${(pose.y * 4).toFixed(3)}deg`);
+      element.style.setProperty("--tilt-y", `${(-pose.x * 8).toFixed(3)}deg`);
+      element.style.setProperty("--drift-x", `${(pose.x * 6).toFixed(3)}px`);
+      element.style.setProperty("--drift-y", `${(pose.lift * 7 + pose.y * 2).toFixed(3)}px`);
+      element.style.setProperty("--roll", `${(pose.roll * 57.296).toFixed(3)}deg`);
+    }, paused);
     return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("pointermove", move);
-      document.documentElement.removeEventListener("pointerleave", reset);
-      window.removeEventListener("blur", reset);
+      dispose();
       element.style.removeProperty("--tilt-x"); element.style.removeProperty("--tilt-y");
       element.style.removeProperty("--drift-x"); element.style.removeProperty("--drift-y");
+      element.style.removeProperty("--roll");
     };
-  }, [reducedMotion, paused, hidden, volume]);
+  }, [paused, volume]);
   return <div ref={trophy} className={`liquid-trophy${volume ? " has-volume" : ""}`} role="img" aria-label="Liquid-gold BSG trophy with a black code prompt">
     <div className="trophy-fallback">
     <svg className="trophy-base-art" viewBox="-10 -10 101 90" fill="none" aria-hidden="true"><defs><linearGradient id="trophy-gold" x1="0" x2="81" y1="0" y2="65" gradientUnits="userSpaceOnUse"><stop stopColor="#9b661e"/><stop offset=".25" stopColor="#f3d079"/><stop offset=".5" stopColor="#d7a13b"/><stop offset=".75" stopColor="#ffe394"/><stop offset="1" stopColor="#b87b20"/></linearGradient></defs><path d={silhouette} fill="url(#trophy-gold)" fillRule="evenodd"/></svg>

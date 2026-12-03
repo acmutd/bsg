@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mountTrophyMotion } from "./trophy-motion";
 
 type TrophyOptions = {
   host: HTMLDivElement;
@@ -177,11 +178,9 @@ export function mountTrophy({ host, source, silhouette, reducedMotion, paused, o
   trophy.position.set(0, -1, 0);
   scene.add(trophy);
 
-  let frame = 0, disposed = false, last = 0, lastSurface = 0, lastDraw = 0;
-  let targetX = 0, targetY = 0, currentX = 0, currentY = 0;
+  let frame = 0, disposed = false, lastSurface = 0, lastDraw = 0;
   let motionAllowed = !reducedMotion && !paused;
   let visible = !document.hidden;
-  const finePointer = window.matchMedia("(pointer: fine)");
   const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
   function schedule() { if (!disposed && visible && !frame) frame = requestAnimationFrame(render); }
   function render(now: number) {
@@ -189,16 +188,10 @@ export function mountTrophy({ host, source, silhouette, reducedMotion, paused, o
     if (disposed || !visible) return;
     if (motionAllowed && now-lastDraw < 1000/30) { schedule(); return; }
     lastDraw = now;
-    const delta = last ? Math.min((now-last)/1000, .05) : .016;
-    last = now;
-    const blend = 1-Math.exp(-6*delta);
-    currentX += (targetX-currentX)*blend;
-    currentY += (targetY-currentY)*blend;
-    trophy.rotation.set(.4 + currentY*.06, -.16 + currentX*.12, -.075);
     // Match the original Paper surface's cadence while limiting GPU texture uploads.
     if (!lastSurface || (motionAllowed && now-lastSurface > 1000/30)) { updateSurface(); lastSurface = now; }
     renderer.render(scene, camera);
-    if (motionAllowed || Math.abs(targetX-currentX)+Math.abs(targetY-currentY)>.001) schedule();
+    if (motionAllowed) schedule();
   }
   function resize() {
     const size = Math.max(host.clientWidth, 1);
@@ -207,21 +200,16 @@ export function mountTrophy({ host, source, silhouette, reducedMotion, paused, o
     camera.updateProjectionMatrix();
     schedule();
   }
-  function move(event: PointerEvent) {
-    if (!motionAllowed || !finePointer.matches || event.pointerType !== "mouse") return;
-    targetX = THREE.MathUtils.clamp(event.clientX/window.innerWidth*2-1,-1,1);
-    targetY = THREE.MathUtils.clamp(event.clientY/window.innerHeight*2-1,-1,1);
+  const disposeMovement = mountTrophyMotion(pose => {
+    trophy.rotation.set(.4 + pose.y*.06, -.16 + pose.x*.12, -.075 + pose.roll);
+    trophy.position.set(pose.x*.35, -1 + pose.lift - pose.y*.25, 0);
     schedule();
-  }
-  function reset() { targetX = targetY = 0; schedule(); }
-  function visibility() { visible = !document.hidden; last = 0; if (visible) schedule(); else { cancelAnimationFrame(frame); frame = 0; } }
-  function motion() { motionAllowed = !preference.matches && !paused; reset(); }
+  }, paused);
+  function visibility() { visible = !document.hidden; if (visible) schedule(); else { cancelAnimationFrame(frame); frame = 0; } }
+  function motion() { motionAllowed = !preference.matches && !paused; schedule(); }
   function contextLost(event: Event) { event.preventDefault(); cancelAnimationFrame(frame); frame = 0; onContextLost(); }
   const observer = new ResizeObserver(resize);
   observer.observe(host);
-  window.addEventListener("pointermove", move, { passive: true });
-  window.addEventListener("blur", reset);
-  document.documentElement.addEventListener("pointerleave", reset);
   document.addEventListener("visibilitychange", visibility);
   preference.addEventListener("change", motion);
   renderer.domElement.addEventListener("webglcontextlost", contextLost);
@@ -232,10 +220,8 @@ export function mountTrophy({ host, source, silhouette, reducedMotion, paused, o
   return () => {
     disposed = true;
     cancelAnimationFrame(frame);
+    disposeMovement();
     observer.disconnect();
-    window.removeEventListener("pointermove", move);
-    window.removeEventListener("blur", reset);
-    document.documentElement.removeEventListener("pointerleave", reset);
     document.removeEventListener("visibilitychange", visibility);
     preference.removeEventListener("change", motion);
     renderer.domElement.removeEventListener("webglcontextlost", contextLost);
