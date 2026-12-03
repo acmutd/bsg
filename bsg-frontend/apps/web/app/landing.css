@@ -143,6 +143,36 @@
   background: #ffffff03;
   contain: paint;
 }
+.landing-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: #111310;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .32s ease, visibility .32s;
+}
+.landing-loader svg { width: 104px; height: 104px; fill: #f3cd4f; }
+.is-ready .landing-loader { opacity: 0; visibility: hidden; pointer-events: none; }
+.is-ready .landing-loader * { animation-play-state: paused; }
+.is-loading .landing-nav { visibility: hidden; }
+.is-loading .hero-type, .is-loading .hero-object { animation-play-state: paused; }
+.is-loading .trophy-fallback { width: 512px; height: 512px; }
+.loader-center { transform-origin: 40px 40px; animation: loader-pulse 1.6s ease-in-out infinite alternate; }
+.loader-orbit { transform-origin: 40px 40px; animation: loader-orbit 4s linear infinite; }
+.loader-drop-a { --drop-x: -20px; --drop-y: -20px; }
+.loader-drop-b { --drop-x: 22px; --drop-y: -18px; animation-delay: -.65s !important; }
+.loader-drop-c { --drop-x: -20px; --drop-y: 22px; animation-delay: -.3s !important; }
+.loader-drop-d { --drop-x: 23px; --drop-y: 22px; animation-delay: -.9s !important; }
+.loader-drop { transform: translate(var(--drop-x), var(--drop-y)); animation: loader-droplet 1.8s ease-in-out infinite; }
+@keyframes loader-pulse { to { transform: scale(1.18, .94) rotate(35deg); } }
+@keyframes loader-orbit { to { transform: rotate(360deg); } }
+@keyframes loader-droplet {
+  0%, 100% { transform: translate(var(--drop-x), var(--drop-y)); }
+  50% { transform: translate(calc(var(--drop-x) * .38), calc(var(--drop-y) * .38)); }
+}
 @keyframes wordmark-arrive {
   from { opacity: 0; transform: translate(-50%, 25px); }
   to { opacity: 1; transform: translate(-50%, 0); }

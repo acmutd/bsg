@@ -30,3 +30,24 @@
 [1203/022955.348:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x69dc003f4800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
 [1203/022955.441:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x69dc003f4800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
 [1203/022955.576:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x69dc003f4800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[1203/024823.431:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x7b340121d200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1203/024823.528:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x7b340121d200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1203/024823.588:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x7b340121d200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1203/024823.658:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x7b340121d200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[1203/025318.577:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x14dc003f8400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1203/025318.680:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x14dc003f8400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1203/025318.780:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x14dc003f8400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1203/025318.880:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x14dc003f8400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[1203/025539.114:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x405400c37000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1203/025539.204:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x405400c37000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1203/025539.290:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x405400c37000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1203/025539.508:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x405400c37000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[1203/025615.513:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x92c0060ee00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1203/025615.625:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x92c0060ee00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1203/025615.722:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x92c0060ee00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1203/025615.760:ERROR:gpu\command_buffer\service\gl_utils.cc:431] [.WebGL-0x92c0060ee00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[1203/025657.718:ERROR:gpu\command_buffer\service\shared_image\shared_image_manager.cc:260] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+[1203/025657.719:ERROR:gpu\command_buffer\service\shared_image\shared_image_manager.cc:260] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+[1203/025657.720:ERROR:gpu\command_buffer\service\shared_image\shared_image_manager.cc:260] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+[1203/025657.721:ERROR:gpu\command_buffer\service\shared_image\shared_image_manager.cc:260] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+[1203/025657.721:ERROR:gpu\command_buffer\service\shared_image\shared_image_manager.cc:260] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.

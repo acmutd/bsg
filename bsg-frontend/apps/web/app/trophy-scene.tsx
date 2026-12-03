@@ -9,7 +9,7 @@ const code = "M29.5 14L36.8326 21L29.5 28M42 28H52";
 const image = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="900" viewBox="-10 -10 101 90"><path d="${silhouette}" fill="black" fill-rule="evenodd"/></svg>`)}`;
 const shaderContext = { preserveDrawingBuffer: true };
 
-export default function TrophyScene({ paused }: { paused: boolean }) {
+export default function TrophyScene({ paused, onReady }: { paused: boolean; onReady?: (mode: "volume" | "fallback") => void }) {
   const trophy = useRef<HTMLDivElement>(null);
   const volumeHost = useRef<HTMLDivElement>(null);
   const [volume, setVolume] = useState(false);
@@ -26,20 +26,37 @@ export default function TrophyScene({ paused }: { paused: boolean }) {
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("webgl2");
     setWebgl(Boolean(context));
+    if (!context) onReady?.("fallback");
     context?.getExtension("WEBGL_lose_context")?.loseContext();
     return () => {
       preference.removeEventListener("change", update);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, []);
+  }, [onReady]);
+  useEffect(() => {
+    if (!volume) return;
+    let second = 0;
+    // Let the resized liquid source and the 3D canvas paint before revealing the landing.
+    const first = requestAnimationFrame(() => { second = requestAnimationFrame(() => onReady?.("volume")); });
+    return () => { cancelAnimationFrame(first); cancelAnimationFrame(second); };
+  }, [volume, onReady]);
   useEffect(() => {
     if (!webgl) return;
-    let cancelled = false, dispose: (() => void) | undefined, attempts = 0;
+    const rendererModule = import("./trophy-renderer");
+    // Attach a rejection handler immediately while the liquid source is still warming up.
+    rendererModule.catch(() => {});
+    let cancelled = false, expired = false, mounted = false, dispose: (() => void) | undefined, attempts = 0;
+    const deadline = window.setTimeout(() => {
+      if (cancelled || mounted) return;
+      expired = true;
+      window.clearInterval(timer);
+      onReady?.("fallback");
+    }, 12000);
     const probe = document.createElement("canvas");
     probe.width = probe.height = 1;
     const probeContext = probe.getContext("2d", { willReadFrequently: true })!;
     const timer = window.setInterval(async () => {
-      if (++attempts > 100) { window.clearInterval(timer); return; }
+      if (++attempts > 100) { window.clearInterval(timer); onReady?.("fallback"); return; }
       const source = trophy.current?.querySelector<HTMLCanvasElement>(".paper-metal canvas");
       if (!source || !volumeHost.current || !source.width || !source.height) return;
       // Wait for the actual liquid image, including when reduced motion freezes its first frame.
@@ -48,26 +65,28 @@ export default function TrophyScene({ paused }: { paused: boolean }) {
       if (probeContext.getImageData(0, 0, 1, 1).data[3] === 0) return;
       window.clearInterval(timer);
       try {
-        const { mountTrophy } = await import("./trophy-renderer");
-        if (cancelled || !volumeHost.current) return;
+        const { mountTrophy } = await rendererModule;
+        if (cancelled || expired || !volumeHost.current) return;
         dispose = mountTrophy({
           host: volumeHost.current, source, silhouette,
           reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
           paused,
-          onContextLost: () => { dispose?.(); setVolume(false); },
+          onContextLost: () => { dispose?.(); setVolume(false); onReady?.("fallback"); },
         });
-        if (cancelled) dispose();
-        else setVolume(true);
+        if (cancelled || expired) dispose();
+        else { mounted = true; window.clearTimeout(deadline); setVolume(true); }
       } catch (error) {
         // Keep the original live Paper trophy if 3D rendering is unavailable.
         if (!cancelled) {
+          window.clearTimeout(deadline);
           if (volumeHost.current) volumeHost.current.dataset.renderError = error instanceof Error ? error.message : String(error);
           setVolume(false);
+          onReady?.("fallback");
         }
       }
     }, 100);
-    return () => { cancelled = true; window.clearInterval(timer); dispose?.(); };
-  }, [webgl, paused]);
+    return () => { cancelled = true; window.clearInterval(timer); window.clearTimeout(deadline); dispose?.(); };
+  }, [webgl, paused, onReady]);
   useEffect(() => {
     const element = trophy.current;
     if (!element || volume) return;
