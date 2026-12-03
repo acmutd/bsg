@@ -30,19 +30,23 @@ export default function RepositoryFooter({ ready }: { ready: boolean }) {
       previous = point;
       try {
         if (phase < .8) {
-          fluid.splat(point.x, point.y, vx, vy, 1.6);
-          fluid.splat(64 - point.x, 48 - point.y, -vx, -vy, 1.6);
+          fluid.splat(point.x, point.y, vx, vy, 2.8);
+          fluid.splat(64 - point.x, 48 - point.y, -vx, -vy, 2.8);
           const fade = 1 - Math.max(0, (phase - .65) / .15);
           fluidPath.current?.setAttribute("d", fluid.step(delta, fade));
+          // Let the simulated contour define the moving drops, then blend into the resting colon.
+          dots!.style.opacity = String(1 - fade);
         } else {
           fluid.clear();
           fluidPath.current?.setAttribute("d", "");
+          dots!.style.opacity = "1";
         }
         frame = requestAnimationFrame(render);
       } catch {
         fluid.dispose(); fluid = null;
         fluidPath.current?.setAttribute("d", "");
         orbit.current?.setAttribute("data-renderer", "fallback");
+        dots!.style.opacity = "1";
       }
     }
     function visibility() {
@@ -50,11 +54,12 @@ export default function RepositoryFooter({ ready }: { ready: boolean }) {
       lastFrame = 0; previous = null;
       fluid?.clear();
       fluidPath.current?.setAttribute("d", "");
+      orbit.current?.querySelector<SVGGElement>(".repository-orbit-dots")?.style.setProperty("opacity", "1");
       if (!document.hidden && !preference.matches && fluid) frame = requestAnimationFrame(render);
     }
     import("./fluid-trail").then(({ createFluidTrail }) => {
       if (cancelled || preference.matches) return;
-      fluid = createFluidTrail(64, 48, 64, 14);
+      fluid = createFluidTrail(64, 48, 96, 24);
       if (fluid) {
         orbit.current?.setAttribute("data-renderer", "fluid");
         visibility();
@@ -105,14 +110,14 @@ export default function RepositoryFooter({ ready }: { ready: boolean }) {
           <g filter={`url(#${liquidFilter})`}>
             <g transform="translate(32 13)">
               <g className="repository-liquid-drop">
-                <circle r="4" />
+                <circle r="5" />
                 <circle className="repository-liquid-tail" cx="-5" cy=".7" r="2.7" />
                 <circle className="repository-liquid-tail-tip" cx="-9" cy="1.5" r="1.6" />
               </g>
             </g>
             <g transform="translate(32 35) rotate(180)">
               <g className="repository-liquid-drop">
-                <circle r="4" />
+                <circle r="5" />
                 <circle className="repository-liquid-tail" cx="-5" cy=".7" r="2.7" />
                 <circle className="repository-liquid-tail-tip" cx="-9" cy="1.5" r="1.6" />
               </g>
