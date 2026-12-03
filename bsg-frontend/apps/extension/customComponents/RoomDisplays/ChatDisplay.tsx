@@ -21,8 +21,7 @@ export const ChatDisplay = ({ className = '' }: ChatDisplayProps) => {
         showJump,
         jumpToBottom,
         inputText,
-        containerRef,
-        counterRef,
+        isExpanded,
         atLimit,
         toastMessage,
         dismissToast,
@@ -160,8 +159,7 @@ export const ChatDisplay = ({ className = '' }: ChatDisplayProps) => {
                         }
 
                         <div
-                            ref={containerRef}
-                            className='flex w-full bg-[#333333] rounded-[21px] px-4 py-3 gap-3 border border-white/10 shadow-lg items-center'
+                            className={`flex w-full bg-[#333333] rounded-[21px] px-4 py-3 border border-white/10 shadow-lg ${isExpanded ? 'flex-col gap-2' : 'items-center gap-3'}`}
                         >
                             <textarea
                                 ref={inputRef}
@@ -180,8 +178,7 @@ export const ChatDisplay = ({ className = '' }: ChatDisplayProps) => {
 
                             <div className='flex justify-between'>
                                 <div
-                                    ref={counterRef}
-                                    className={`hidden transition ease-out duration-500 ${(atLimit) ? 'text-red-500' : 'text-muted-foreground'}`}
+                                    className={`${isExpanded ? '' : 'hidden'} transition ease-out duration-500 ${(atLimit) ? 'text-red-500' : 'text-muted-foreground'}`}
                                 >
                                     {inputText.length}/{MAX_CHARS}
                                 </div>

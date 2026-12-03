@@ -39,8 +39,6 @@ export const useChatSocket = () => {
     const pendingRoomIDRef = useRef<string | null>(null);
     const joinedRoomIDRef = useRef<string | null>(null);
     const inputRef = useRef<HTMLTextAreaElement | null>(null);
-    const counterRef = useRef<HTMLDivElement | null>(null);
-    const containerRef = useRef<HTMLDivElement | null>(null);
     const chatRef = useRef<HTMLDivElement | null>(null);
     const isAtBottom = useRef<boolean>(true);
     const atLimitTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -53,6 +51,7 @@ export const useChatSocket = () => {
     const [inputText, setInputText] = useState<string>('');
     const [showJump, setShowJump] = useState<boolean>(false);
     const [atLimit, setAtLimit] = useState<boolean>(false);
+    const [isExpanded, setIsExpanded] = useState<boolean>(false);
     const [toastMessage, setToastMessage] = useState<string | null>(null);
     const [emojiSearch, setEmojiSearch] = useState<string>('');
 
@@ -292,25 +291,12 @@ export const useChatSocket = () => {
 
     const handleExpand = useCallback(() => {
         const chat = chatRef.current;
-        const container = containerRef.current;
         const textArea = inputRef.current;
-        const counter = counterRef.current;
-        if (!chat || !container || !textArea || !counter) return;
-
-        // Collapse container before measuring to keep line-height baseline stable.
-        counter.classList.add('hidden');
-        container.classList.remove('flex-col', 'gap-2');
-        container.classList.add('items-center', 'gap-3');
+        if (!chat || !textArea) return;
 
         textArea.style.height = 'auto';
         const lineHeight = parseFloat(getComputedStyle(textArea).lineHeight) || 24;
-        const isExpanded = textArea.scrollHeight > lineHeight;
-
-        counter.classList.toggle('hidden', !isExpanded);
-        container.classList.toggle('flex-col', isExpanded);
-        container.classList.toggle('gap-2', isExpanded);
-        container.classList.toggle('items-center', !isExpanded);
-        container.classList.toggle('gap-3', !isExpanded);
+        setIsExpanded(textArea.scrollHeight > lineHeight);
 
         textArea.style.height = `${Math.min(textArea.scrollHeight, 8 * lineHeight)}px`;
 
@@ -495,8 +481,7 @@ export const useChatSocket = () => {
         inputText,
         showJump,
         jumpToBottom,
-        containerRef,
-        counterRef,
+        isExpanded,
         atLimit,
         toastMessage,
         dismissToast,
