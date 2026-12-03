@@ -56,10 +56,12 @@
     "tailwind-merge": "^2.1.0",
     "tailwindcss": "3.3.3",
     "tailwindcss-animate": "^1.0.7",
+    "three": "^0.187.0",
     "typescript": "5.2.2",
     "zod": "^3.22.4"
   },
   "devDependencies": {
+    "@types/three": "^0.187.0",
     "replace-in-file": "^8.3.0",
     "shx": "^0.4.0"
   },

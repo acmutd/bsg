@@ -1,0 +1,64 @@
+{
+  "errors": [],
+  "sizes": [
+    {
+      "width": 1440,
+      "height": 900,
+      "overflow": false,
+      "volume": true
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "overflow": false,
+      "volume": true
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "overflow": false,
+      "volume": true
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "overflow": false,
+      "volume": true
+    },
+    {
+      "width": 1440,
+      "height": 600,
+      "overflow": false,
+      "volume": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "volume": true
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "overflow": false,
+      "volume": true
+    }
+  ],
+  "controls": {
+    "links": 0,
+    "disabled": true
+  },
+  "reducedMotion": {
+    "static": true
+  },
+  "contextLoss": {
+    "fallbackVisible": true,
+    "baseVisible": true,
+    "paperCanvas": true
+  },
+  "noWebGL": {
+    "hasVolume": false,
+    "svg": true,
+    "canvas": 0
+  }
+}

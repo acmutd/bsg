@@ -1,0 +1,267 @@
+{
+  "1440x900": {
+    "overflow": false,
+    "header": [
+      {
+        "text": "BSG",
+        "rect": {
+          "x": 57.59375,
+          "y": 28,
+          "width": 60.53125,
+          "height": 44,
+          "top": 28,
+          "right": 118.125,
+          "bottom": 72,
+          "left": 57.59375
+        }
+      },
+      {
+        "text": "How it works",
+        "rect": {
+          "x": 666.984375,
+          "y": 25.5,
+          "width": 106.015625,
+          "height": 49,
+          "top": 25.5,
+          "right": 773,
+          "bottom": 74.5,
+          "left": 666.984375
+        }
+      },
+      {
+        "text": "Play",
+        "rect": {
+          "x": 1280.390625,
+          "y": 26.5,
+          "width": 102,
+          "height": 47,
+          "top": 26.5,
+          "right": 1382.390625,
+          "bottom": 73.5,
+          "left": 1280.390625
+        }
+      }
+    ],
+    "wordmark": {
+      "x": 72,
+      "y": 144,
+      "width": 1296,
+      "height": 388.796875,
+      "top": 144,
+      "right": 1368,
+      "bottom": 532.796875,
+      "left": 72
+    },
+    "object": {
+      "x": 344.1640625,
+      "y": 188.828125,
+      "width": 751.671875,
+      "height": 751.671875,
+      "top": 188.828125,
+      "right": 1095.8359375,
+      "bottom": 940.5,
+      "left": 344.1640625
+    }
+  },
+  "1920x1080": {
+    "overflow": false,
+    "header": [
+      {
+        "text": "BSG",
+        "rect": {
+          "x": 76.796875,
+          "y": 28,
+          "width": 60.53125,
+          "height": 44,
+          "top": 28,
+          "right": 137.328125,
+          "bottom": 72,
+          "left": 76.796875
+        }
+      },
+      {
+        "text": "How it works",
+        "rect": {
+          "x": 906.984375,
+          "y": 25.5,
+          "width": 106.015625,
+          "height": 49,
+          "top": 25.5,
+          "right": 1013,
+          "bottom": 74.5,
+          "left": 906.984375
+        }
+      },
+      {
+        "text": "Play",
+        "rect": {
+          "x": 1741.1875,
+          "y": 26.5,
+          "width": 102,
+          "height": 47,
+          "top": 26.5,
+          "right": 1843.1875,
+          "bottom": 73.5,
+          "left": 1741.1875
+        }
+      }
+    ],
+    "wordmark": {
+      "x": 177,
+      "y": 172.796875,
+      "width": 1566,
+      "height": 469.796875,
+      "top": 172.796875,
+      "right": 1743,
+      "bottom": 642.59375,
+      "left": 177
+    },
+    "object": {
+      "x": 505.8671875,
+      "y": 220.328125,
+      "width": 908.265625,
+      "height": 908.265625,
+      "top": 220.328125,
+      "right": 1414.1328125,
+      "bottom": 1128.59375,
+      "left": 505.8671875
+    }
+  },
+  "1366x768": {
+    "overflow": false,
+    "header": [
+      {
+        "text": "BSG",
+        "rect": {
+          "x": 54.625,
+          "y": 28,
+          "width": 60.53125,
+          "height": 44,
+          "top": 28,
+          "right": 115.15625,
+          "bottom": 72,
+          "left": 54.625
+        }
+      },
+      {
+        "text": "How it works",
+        "rect": {
+          "x": 629.984375,
+          "y": 25.5,
+          "width": 106.015625,
+          "height": 49,
+          "top": 25.5,
+          "right": 736,
+          "bottom": 74.5,
+          "left": 629.984375
+        }
+      },
+      {
+        "text": "Play",
+        "rect": {
+          "x": 1209.359375,
+          "y": 26.5,
+          "width": 102,
+          "height": 47,
+          "top": 26.5,
+          "right": 1311.359375,
+          "bottom": 73.5,
+          "left": 1209.359375
+        }
+      }
+    ],
+    "wordmark": {
+      "x": 126.203125,
+      "y": 122.875,
+      "width": 1113.59375,
+      "height": 334.078125,
+      "top": 122.875,
+      "right": 1239.796875,
+      "bottom": 456.953125,
+      "left": 126.203125
+    },
+    "object": {
+      "x": 360.0625,
+      "y": 156.671875,
+      "width": 645.875,
+      "height": 645.875,
+      "top": 156.671875,
+      "right": 1005.9375,
+      "bottom": 802.546875,
+      "left": 360.0625
+    }
+  },
+  "390x844": {
+    "overflow": false,
+    "header": [
+      {
+        "text": "BSG",
+        "rect": {
+          "x": 23.390625,
+          "y": 22,
+          "width": 54.5625,
+          "height": 44,
+          "top": 22,
+          "right": 77.953125,
+          "bottom": 66,
+          "left": 23.390625
+        }
+      },
+      {
+        "text": "How it works",
+        "rect": {
+          "x": 144.265625,
+          "y": 19.5,
+          "width": 86.015625,
+          "height": 49,
+          "top": 19.5,
+          "right": 230.28125,
+          "bottom": 68.5,
+          "left": 144.265625
+        }
+      },
+      {
+        "text": "Play",
+        "rect": {
+          "x": 296.609375,
+          "y": 22,
+          "width": 70,
+          "height": 44,
+          "top": 22,
+          "right": 366.609375,
+          "bottom": 66,
+          "left": 296.609375
+        }
+      }
+    ],
+    "wordmark": {
+      "x": 19.5,
+      "y": 227.875,
+      "width": 351,
+      "height": 105.296875,
+      "top": 227.875,
+      "right": 370.5,
+      "bottom": 333.171875,
+      "left": 19.5
+    },
+    "object": {
+      "x": -29.25,
+      "y": 244.75,
+      "width": 448.5,
+      "height": 448.5,
+      "top": 244.75,
+      "right": 419.25,
+      "bottom": 693.25,
+      "left": -29.25
+    }
+  },
+  "reduced": {
+    "style": "",
+    "animation": "none"
+  },
+  "fallback": {
+    "visible": true,
+    "canvas": 0
+  },
+  "errors": []
+}
