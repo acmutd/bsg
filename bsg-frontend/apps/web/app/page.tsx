@@ -6,6 +6,7 @@ import BrandMark from "./brand-mark";
 import HeroWordmark from "./hero-wordmark";
 import CursorTrail from "./cursor-trail";
 import LandingLoader from "./landing-loader";
+import RepositoryFooter from "./repository-footer";
 import "./landing.css";
 
 export default function Page() {
@@ -23,6 +24,7 @@ export default function Page() {
         <div className="hero-object"><TrophyScene paused={false} onReady={onReady}/></div>
       </div>
       <CursorTrail enabled={!!ready} />
+      <RepositoryFooter ready={!!ready} />
       <LandingLoader />
     </main>
   );

@@ -33,11 +33,11 @@ vec4 bilinear(sampler2D field, vec2 point) {
 }
 `;
 
-export function createFluidTrail(viewWidth: number, viewHeight: number) {
+export function createFluidTrail(viewWidth: number, viewHeight: number, resolution = 240, densityDecay = 3.2) {
   const canvas = document.createElement("canvas");
   const gl = canvas.getContext("webgl2", { antialias: false, depth: false, alpha: false, powerPreference: "low-power" });
   if (!gl || !gl.getExtension("EXT_color_buffer_float")) return null;
-  const scale = 240 / Math.max(viewWidth, viewHeight);
+  const scale = resolution / Math.max(viewWidth, viewHeight);
   const width = Math.max(32, Math.round(viewWidth * scale));
   const height = Math.max(32, Math.round(viewHeight * scale));
   canvas.width = width; canvas.height = height;
@@ -175,7 +175,7 @@ export function createFluidTrail(viewWidth: number, viewHeight: number) {
         use(jacobi); texture(jacobi,"auxiliary",divergence,2);
         for(let i=0;i<12;i++) { texture(jacobi,"source",pressure.read); draw(pressure.write); pressure.swap(); }
         use(project); texture(project,"source",pressure.read); texture(project,"velocity",flow.read,1); draw(flow.write); flow.swap();
-        use(advect,dt); texture(advect,"source",dye.read); texture(advect,"velocity",flow.read,1); gl.uniform1f(uniform(advect,"decay"),3.2); draw(dye.write); dye.swap();
+        use(advect,dt); texture(advect,"source",dye.read); texture(advect,"velocity",flow.read,1); gl.uniform1f(uniform(advect,"decay"),densityDecay); draw(dye.write); dye.swap();
         use(pack); gl.uniform1f(uniform(pack,"fade"),fade); texture(pack,"source",dye.read); draw(mask);
         gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
         return densityContour(pixels,width,height,viewWidth,viewHeight);
