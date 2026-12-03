@@ -36,7 +36,7 @@
   align-items: center;
   height: 100px;
   padding: 0 4%;
-  z-index: 5;
+  z-index: 2;
 }
 .bsg-wordmark {
   justify-self: start;
@@ -83,7 +83,7 @@
 .hero-type svg { display: block; width: 100%; height: auto; }
 .hero-object {
   position: absolute;
-  z-index: 2;
+  z-index: 4;
   left: 50%;
   top: calc(var(--type-top) + var(--scene-width) * .04);
   width: calc(var(--scene-width) * .58);
@@ -134,13 +134,14 @@
 .trophy-base-art, .trophy-code { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .trophy-base-art { z-index: 0; }
 .trophy-code { z-index: 2; }
+/* Keep the trail above the page graphics and below the gold trophy. */
 .cursor-liquid-trail {
   position: absolute;
   inset: 0;
-  z-index: 6;
+  z-index: 3;
   pointer-events: none;
   clip-path: path("M0 0");
-  background: #ffffff03;
+  background: #e8ece103;
   contain: paint;
 }
 .landing-loader {

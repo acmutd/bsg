@@ -89,7 +89,10 @@ function liquidGold(texture: THREE.CanvasTexture) {
       `)
       .replace("#include <colorspace_fragment>", `#include <colorspace_fragment>
         // Paper already produces display colors. Preserve those instead of tone-mapping them again.
+        vec3 studioDisplay = gl_FragColor.rgb;
         gl_FragColor.rgb = mix(gl_FragColor.rgb, liquidDisplay, front);
+        float studioShine = smoothstep(.58, .88, dot(studioDisplay, vec3(.2126,.7152,.0722)));
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, max(gl_FragColor.rgb, studioDisplay), .35 * front * studioShine);
         float engravingEdge = (1. - smoothstep(2.02 - edge, 2.02 + edge, glyph)) * step(.12, vTrophyNormal.z);
         gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.91, .71, .36), max(engravingEdge - ink, 0.) * .45);
         gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.0314, .0392, .0275), ink);

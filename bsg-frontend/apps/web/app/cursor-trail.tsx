@@ -79,7 +79,8 @@ export default function CursorTrail({ enabled = true }: { enabled?: boolean }) {
         const nx = -dy/length, ny = dx/length;
         paths.push(`M${number(a.x+nx*a.radius)} ${number(a.y+ny*a.radius)}L${number(a.x-nx*a.radius)} ${number(a.y-ny*a.radius)}L${number(p.x-nx*r)} ${number(p.y-ny*r)}L${number(p.x+nx*r)} ${number(p.y+ny*r)}Z`);
       }
-      element!.style.clipPath = `path("${paths.join("")}")`;
+      const path = paths.join("");
+      element!.style.clipPath = `path("${path}")`;
       frame = requestAnimationFrame(render);
     }
     function move(event: PointerEvent) {
@@ -152,5 +153,5 @@ export default function CursorTrail({ enabled = true }: { enabled?: boolean }) {
     };
   }, [enabled]);
   return <div ref={trail} className="cursor-liquid-trail" aria-hidden="true"
-    style={{ backdropFilter: "grayscale(1) invert(1) contrast(2.4)", WebkitBackdropFilter: "grayscale(1) invert(1) contrast(2.4)" }} />;
+    style={{ backdropFilter: "grayscale(1) invert(1) contrast(2.4) brightness(0.885) sepia(0.18) hue-rotate(25deg)", WebkitBackdropFilter: "grayscale(1) invert(1) contrast(2.4) brightness(0.885) sepia(0.18) hue-rotate(25deg)" }} />;
 }
