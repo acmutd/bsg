@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 
 type Drop = { x: number; y: number; born: number; radius: number; vx: number; vy: number };
 type Fluid = NonNullable<ReturnType<typeof import("./fluid-trail").createFluidTrail>>;
 
 export default function CursorTrail({ enabled = true }: { enabled?: boolean }) {
   const trail = useRef<HTMLDivElement>(null);
+  const charcoalFilter = `trail-charcoal-${useId().replace(/:/g, "")}`;
   useEffect(() => {
     const element = trail.current;
     if (!enabled || !element || !CSS.supports("backdrop-filter", "invert(1)")) return;
@@ -91,7 +92,7 @@ export default function CursorTrail({ enabled = true }: { enabled?: boolean }) {
       const distance = Math.hypot(dx,dy);
       if (previous && distance < 3) return;
       const speed = previous ? Math.min(distance / Math.max(now-previous.time, 8), 3) : 0;
-      const radius = 23 + speed*9;
+      const radius = 11 + speed*4;
       const elapsed = previous ? Math.max(now-previous.time, 8)/1000 : .016;
       lastInput = now;
       element!.dataset.pointer = "inside";
@@ -152,6 +153,24 @@ export default function CursorTrail({ enabled = true }: { enabled?: boolean }) {
       pointer.removeEventListener("change", preferenceChanged);
     };
   }, [enabled]);
-  return <div ref={trail} className="cursor-liquid-trail" aria-hidden="true"
-    style={{ backdropFilter: "grayscale(1) invert(1) contrast(2.4) brightness(0.885) sepia(0.18) hue-rotate(25deg)", WebkitBackdropFilter: "grayscale(1) invert(1) contrast(2.4) brightness(0.885) sepia(0.18) hue-rotate(25deg)" }} />;
+  const filter = `url(#${charcoalFilter})`;
+  const invertedChannel = (charcoal: number, ivory: number) =>
+    [ivory, ivory, charcoal, charcoal, charcoal].map(value => (value + .5) / 255).join(" ");
+  return <>
+    <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
+      <defs>
+        <filter id={charcoalFilter} colorInterpolationFilters="sRGB">
+          {/* Use the original inverted wordmark's lighter charcoal for all text. */}
+          <feColorMatrix type="saturate" values="0" />
+          <feComponentTransfer>
+            <feFuncR type="table" tableValues={invertedChannel(86, 236)} />
+            <feFuncG type="table" tableValues={invertedChannel(89, 238)} />
+            <feFuncB type="table" tableValues={invertedChannel(83, 225)} />
+          </feComponentTransfer>
+        </filter>
+      </defs>
+    </svg>
+    <div ref={trail} className="cursor-liquid-trail" aria-hidden="true"
+      style={{ backdropFilter: filter, WebkitBackdropFilter: filter }} />
+  </>;
 }
