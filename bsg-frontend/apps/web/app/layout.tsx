@@ -9,7 +9,7 @@ import React, {ReactNode} from "react";
 import WebShell from './web-shell';
 
 export const metadata: Metadata = {
-    title: 'bsg',
+    title: 'BSG | LeetCode, together.',
     description: 'Turn LeetCode practice into friendly competition. Create private rooms, solve with friends, and make every breakthrough count.',
 }
 

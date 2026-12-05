@@ -9,18 +9,20 @@ const code = "M29.5 14L36.8326 21L29.5 28M42 28H52";
 const image = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="900" viewBox="-10 -10 101 90"><path d="${silhouette}" fill="black" fill-rule="evenodd"/></svg>`)}`;
 const shaderContext = { preserveDrawingBuffer: true };
 
-export default function TrophyScene({ paused, onReady }: { paused: boolean; onReady?: (mode: "volume" | "fallback") => void }) {
+export default function TrophyScene({ paused, prepare = true, onReady }: { paused: boolean; prepare?: boolean; onReady?: (mode: "volume" | "fallback") => void }) {
   const trophy = useRef<HTMLDivElement>(null);
   const volumeHost = useRef<HTMLDivElement>(null);
   const [volume, setVolume] = useState(false);
   const [webgl, setWebgl] = useState(false);
   useEffect(() => {
+    // Compile the scene only after the loader strokes finish, so setup cannot interrupt them.
+    if (!prepare) return;
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("webgl2");
     setWebgl(Boolean(context));
     if (!context) onReady?.("fallback");
     context?.getExtension("WEBGL_lose_context")?.loseContext();
-  }, [onReady]);
+  }, [onReady, prepare]);
   useEffect(() => {
     if (!volume) return;
     let second = 0;
@@ -30,30 +32,16 @@ export default function TrophyScene({ paused, onReady }: { paused: boolean; onRe
   }, [volume, onReady]);
   useEffect(() => {
     if (!webgl) return;
-    const rendererModule = import("./trophy-renderer");
-    // Attach a rejection handler immediately while the liquid source is still warming up.
-    rendererModule.catch(() => {});
-    let cancelled = false, expired = false, mounted = false, dispose: (() => void) | undefined, attempts = 0;
+    let cancelled = false, expired = false, mounted = false, dispose: (() => void) | undefined;
     const deadline = window.setTimeout(() => {
       if (cancelled || mounted) return;
       expired = true;
-      window.clearInterval(timer);
       onReady?.("fallback");
     }, 12000);
-    const probe = document.createElement("canvas");
-    probe.width = probe.height = 1;
-    const probeContext = probe.getContext("2d", { willReadFrequently: true })!;
-    const timer = window.setInterval(async () => {
-      if (++attempts > 100) { window.clearInterval(timer); onReady?.("fallback"); return; }
-      const source = trophy.current?.querySelector<HTMLCanvasElement>(".paper-metal canvas");
-      if (!source || !volumeHost.current || !source.width || !source.height) return;
-      // Wait for the actual liquid image, including when reduced motion freezes its first frame.
-      probeContext.clearRect(0, 0, 1, 1);
-      probeContext.drawImage(source, source.width / 2, source.height / 2, 1, 1, 0, 0, 1, 1);
-      if (probeContext.getImageData(0, 0, 1, 1).data[3] === 0) return;
-      window.clearInterval(timer);
+    async function initialize() {
       try {
-        const { mountTrophy } = await rendererModule;
+        // The volume prepares its own material; it does not depend on the fallback canvas.
+        const { mountTrophy } = await import("./trophy-renderer");
         if (cancelled || expired || !volumeHost.current) return;
         dispose = await mountTrophy({
           host: volumeHost.current, image,
@@ -64,15 +52,16 @@ export default function TrophyScene({ paused, onReady }: { paused: boolean; onRe
         else { mounted = true; window.clearTimeout(deadline); setVolume(true); }
       } catch (error) {
         // Keep the original live Paper trophy if 3D rendering is unavailable.
-        if (!cancelled) {
+        if (!cancelled && !expired) {
           window.clearTimeout(deadline);
           if (volumeHost.current) volumeHost.current.dataset.renderError = error instanceof Error ? error.message : String(error);
           setVolume(false);
           onReady?.("fallback");
         }
       }
-    }, 100);
-    return () => { cancelled = true; window.clearInterval(timer); window.clearTimeout(deadline); dispose?.(); };
+    }
+    void initialize();
+    return () => { cancelled = true; window.clearTimeout(deadline); dispose?.(); };
   }, [webgl, paused, onReady]);
   useEffect(() => {
     const element = trophy.current;

@@ -92,7 +92,7 @@ export default function CursorTrail({ enabled = true }: { enabled?: boolean }) {
       const distance = Math.hypot(dx,dy);
       if (previous && distance < 3) return;
       const speed = previous ? Math.min(distance / Math.max(now-previous.time, 8), 3) : 0;
-      const radius = 11 + speed*4;
+      const radius = 23 + speed*9;
       const elapsed = previous ? Math.max(now-previous.time, 8)/1000 : .016;
       lastInput = now;
       element!.dataset.pointer = "inside";
