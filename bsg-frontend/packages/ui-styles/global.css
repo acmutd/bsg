@@ -126,8 +126,7 @@
     position: absolute;
     inset: 0;
     border-radius: 8px;
-    outline: 1px solid var(--bsg-glass-strong);
-    outline-offset: -1px;
+    border: 1px solid var(--bsg-glass-strong);
     z-index: 10;
     pointer-events: none;
   }
