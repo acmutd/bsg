@@ -43,7 +43,7 @@ services:
       REDIS_SUBMISSION_QUEUE: ${REDIS_SUBMISSION_QUEUE:-submission-ingress}
       REDIS_EGRESS_QUEUE: ${REDIS_EGRESS_QUEUE:-submission-egress}
   db:
-    image: postgres
+    image: postgres:18
     restart: always
     environment:
       PGDATA: /var/lib/postgresql/data/pgdata

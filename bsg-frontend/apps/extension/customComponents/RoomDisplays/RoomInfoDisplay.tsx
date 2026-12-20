@@ -23,7 +23,7 @@ export const RoomInfoDisplay = ({ isActive }: { isActive: boolean }) => {
 
     const users: User[] = useRoomStore(s => s.participants);
     const { participants: leaderboard } = useLeaderboard(); // GET /rooms/:id/leaderboard -> rank + score, already sorted by rank
-    const { roundDetails } = useStatistics(); // GET /rooms/:id/round-details -> the round's problems + who solved what
+    const { roundDetails, roomScores } = useStatistics(); // round-details -> the round's problems + who solved what; roomScores -> each user's room score
 
     const isConnected = true;
 
@@ -38,7 +38,7 @@ export const RoomInfoDisplay = ({ isActive }: { isActive: boolean }) => {
             {users.map((user) => {
                 const standingIndex = leaderboard.findIndex(entry => entry.id === user.id); // -1 = not on the leaderboard yet
                 const rank = standingIndex === -1 ? null : standingIndex + 1; // position in the room
-                const score = standingIndex === -1 ? 0 : leaderboard[standingIndex].score; // points earned in the round
+                const score = roomScores[user.id] ?? 0; // current room score: sum of this user's round scores
                 const solvedIds = new Set((roundDetails?.solvedProblems?.[user.id] ?? []).map(s => s.problemId)); // solvedProblems is keyed by user auth id
                 const problems = (roundDetails?.problems ?? []).map(problem => ({ slug: problem.slug, solved: solvedIds.has(problem.id) })); // one per problem, in round order
                 const solvedCount = problems.filter(p => p.solved).length; // how many of the round's problems this user completed
@@ -108,7 +108,7 @@ export const RoomInfoDisplay = ({ isActive }: { isActive: boolean }) => {
                                 </>
                             )}
 
-                            <div>{score} points</div> {/* points earned in the round */}
+                            <div>{score} points</div> {/* room score */}
                         </div>
                     </HoverCardContent>
                 </HoverCard>

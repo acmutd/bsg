@@ -85,7 +85,7 @@ const PieTooltip = ({ active, payload }: any) => {
 
 export const StatisticsDisplay = ({ isActive }: { isActive: boolean }) => {
   const { participants, isLoading, error } = useLeaderboard();
-  const { statistics, roundDetails } = useStatistics();
+  const { roomScores, roundDetails } = useStatistics();
 
   const [selectedIdx, setSelectedIdx] = useState(0);
   const safeIdx = Math.min(selectedIdx, Math.max(participants.length - 1, 0));
@@ -93,7 +93,7 @@ export const StatisticsDisplay = ({ isActive }: { isActive: boolean }) => {
 
   const scoreChartData = participants.map((p) => ({
     username: p.username.length > 8 ? p.username.slice(0, 7) + '…' : p.username,
-    score: p.score,
+    score: roomScores[p.id] ?? 0, // room total from the statistics table, not the round leaderboard
   }));
 
   const { solvedIds, totalTimeStr, timePerDifficulty } = useMemo(() => {
@@ -233,7 +233,7 @@ export const StatisticsDisplay = ({ isActive }: { isActive: boolean }) => {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <StatCard icon={<TrophyIcon size={10} color={BSG_GREEN} />} label="Points" value={(statistics?.score ?? 0).toLocaleString()} valueColor="text-primary" />
+            <StatCard icon={<TrophyIcon size={10} color={BSG_GREEN} />} label="Points" value={(selected ? roomScores[selected.id] ?? 0 : 0).toLocaleString()} valueColor="text-primary" />
             <StatCard icon={<CheckCircle2 size={10} />} label="Solved" value={selected ? selectedSolvedIds.size : '—'} dim={!selected || selectedSolvedIds.size === 0} />
             <StatCard icon={<Clock size={10} />} label="Total Time" value={totalTimeStr} dim={totalTimeStr === '—'} />
 

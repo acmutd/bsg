@@ -620,6 +620,13 @@ func (service *RoundService) CreateRoundSubmission(
 		// Increment solved count on first-time AC (problemScore > 0 means not previously solved)
 		if problemScore > 0 {
 			service.db.Model(participant).Update("solved_problem_count", gorm.Expr("solved_problem_count + ?", 1))
+
+			points, err := CalculateScore(submissionParams.ExecutionTime, problem.Difficulty) // runtime-based formula, only on first-time AC so repeat accepts add nothing
+			if err != nil {
+				log.Printf("Error calculating statistics score: %v", err)
+			} else if err := AddRoundScore(service.db, participant.ParticipantAuthID, round.RoomID.String(), round.ID, points); err != nil {
+				log.Printf("Error saving statistics score: %v", err) // non-fatal: the submission itself is already saved
+			}
 		}
 
 		if problemIndex == int(problemCount)-1 {

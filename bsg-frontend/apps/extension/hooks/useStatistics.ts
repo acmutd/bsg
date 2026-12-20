@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { useRoomStore } from '@/stores/useRoomStore';
 import { getServerUrl } from '../lib/config';
 
-export interface UserStatistics {
+interface RoomScoreEntry {
+    userAuthID: string;
     score: number;
 }
 
@@ -31,18 +32,24 @@ const POLL_INTERVAL_MS = 15_000;
 
 export function useStatistics() {
     const roomId = useRoomStore((s) => s.roomId);
-    const [statistics, setStatistics] = useState<UserStatistics | null>(null);
+    const [roomScores, setRoomScores] = useState<Record<string, number>>({}); // userAuthID -> room score (sum of that user's round scores)
     const [roundDetails, setRoundDetails] = useState<RoundDetails | null>(null);
 
     useEffect(() => {
         if (!roomId) return;
 
         const fetchStats = () => {
-            // Fetch original statistics
-            fetch(`${getServerUrl()}/statistics/${roomId}`, { credentials: 'include' })
-                .then((res) => res.json())
-                .then((data) => setStatistics(data.data))
-                .catch((err) => console.error('[useStatistics]', err));
+            fetch(`${getServerUrl()}/statistics/${roomId}/all`, { credentials: 'include' })
+                .then((res) => {
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return res.json();
+                })
+                .then((data: { data: RoomScoreEntry[] | null }) => {
+                    const scores: Record<string, number> = {};
+                    (data.data ?? []).forEach((entry) => { scores[entry.userAuthID] = entry.score; });
+                    setRoomScores(scores);
+                })
+                .catch((err) => console.error('[useStatistics - room scores]', err));
 
             // Fetch new round details for problem breakdowns
             fetch(`${getServerUrl()}/rooms/${roomId}/round-details`, { credentials: 'include' })
@@ -62,5 +69,5 @@ export function useStatistics() {
         return () => clearInterval(interval);
     }, [roomId]);
 
-    return { statistics, roundDetails };
+    return { roomScores, roundDetails };
 }
