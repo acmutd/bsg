@@ -98,24 +98,7 @@ router.post('/', async (req, res) => {
                 problem_slug: slug,
             }));
 
-        const difficulty = problemData.data?.difficulty;
-        const statsRes = await fetch(`${centralServiceUrl}/api/statistics/${roomID}/update`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Server-Secret': serverSecret,
-                'X-User-Auth-ID': authID,
-            },
-            body: JSON.stringify({ runtime, difficulty })
-        });
-
-        if (!statsRes.ok) {
-            logger.error('Failed to update statistics', new Error(await statsRes.text()), {
-                user_id: authID,
-                room_id: roomID,
-            });
-        }
-
+        // statistics score is written by central-service inside the room submission above, so no separate update call here
         logger.info('Submission processed successfully', {
             user_id: authID,
             room_id: roomID,

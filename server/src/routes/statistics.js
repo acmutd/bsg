@@ -51,6 +51,30 @@ router.get('/:roomId', ensureAuth, async(req, res) => {
     }
 });
 
+router.get('/:roomId/all', ensureAuth, async (req, res) => { // room score for every user in the room, for the statistics tab and profile cards
+    const authID = req.user.id;
+    const { roomId } = req.params;
+
+    try {
+        const response = await fetch(`${centralServiceUrl}/api/statistics/${roomId}/all`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Server-Secret': serverSecret,
+                'X-User-Auth-ID': authID,
+            }
+        });
+        const data = await response.json();
+        res.status(response.status).json(data);
+    } catch (error) {
+        logger.error('Error making the call to get room stats data', error, {
+            user_id: authID,
+            room_id: roomId,
+        });
+        res.status(500).json({ error: 'Internal Server Error' });
+    }
+});
+
 module.exports = router;
 
 

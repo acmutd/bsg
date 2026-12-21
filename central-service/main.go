@@ -82,6 +82,11 @@ func main() {
 		logger.Fatal("Error migrating Leaderboard schema", err, nil)
 	}
 
+	if db.Migrator().HasTable(&models.Statistics{}) && !db.Migrator().HasColumn(&models.Statistics{}, "RoundID") { // old (user_id, room_id) table: AutoMigrate can't change a primary key, so rebuild it
+		if err := db.Migrator().DropTable(&models.Statistics{}); err != nil {
+			logger.Fatal("Error dropping old Statistics table", err, nil)
+		}
+	}
 	if err := db.AutoMigrate(&models.Statistics{}); err != nil {
 		logger.Fatal("Error migrating Statistics schema", err, nil)
 	}

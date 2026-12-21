@@ -7,6 +7,7 @@ import (
 	"github.com/acmutd/bsg/central-service/models"
 	"github.com/redis/go-redis/v9"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 type Statistics struct {
@@ -23,7 +24,13 @@ type UserStatistics struct {
 	TotalScore float64 `json:"score"`
 }
 
-func (service *Statistics) CalculateScore(runtime int, difficulty string) (UserStatistics, error) {
+type RoomScoreEntry struct {
+	UserAuthID string  `json:"userAuthID"`
+	Score      float64 `json:"score"`
+}
+
+// Points for one accepted problem: base * e^(-0.001 * runtime in ms), rounded
+func CalculateScore(runtime uint, difficulty string) (float64, error) {
 	difficultString := strings.ToLower(difficulty)
 
 	var score float64
@@ -38,45 +45,45 @@ func (service *Statistics) CalculateScore(runtime int, difficulty string) (UserS
 		score = 300 * math.Exp(-0.001*float64(runtime))
 
 	} else {
-		return UserStatistics{}, BSGError{422, "Invalid difficulty string"}
+		return 0, BSGError{422, "Invalid difficulty string"}
 	}
 
-	finalScore := math.Round(score)
-
-	return UserStatistics{finalScore}, nil
+	return math.Round(score), nil
 }
 
-// Update the user score in the db by adding newScore to the existing score
-func (service *Statistics) UpdateUserScore(currentUser string, roomName string, newScore float64) error {
-	existing, err := service.GetUserScore(currentUser, roomName)
-	if err != nil {
-		return BSGError{404, "Could not find statistics data for this user"}
-	}
-
-	userStats := models.Statistics{
-		UserID:     currentUser,
-		RoomID:     roomName,
-		TotalScore: existing.TotalScore + newScore,
-	}
-
-	result := service.db.Save(&userStats)
-	if result.Error != nil {
-		return result.Error
-	}
-	return nil
+// Adds points to the user's row for this round, creating it on first solve; single upsert so concurrent submissions can't lose an update
+func AddRoundScore(db *gorm.DB, userID string, roomID string, roundID uint, points float64) error {
+	row := models.Statistics{UserID: userID, RoomID: roomID, RoundID: roundID, Score: points}
+	return db.Clauses(clause.OnConflict{
+		Columns:   []clause.Column{{Name: "user_id"}, {Name: "room_id"}, {Name: "round_id"}},
+		DoUpdates: clause.Assignments(map[string]interface{}{"score": gorm.Expr("statistics.score + EXCLUDED.score")}),
+	}).Create(&row).Error
 }
 
-// function to find the UserScore from the db
-func (service *Statistics) GetUserScore(currentUser string, roomName string) (UserStatistics, error) {
-
-	var user models.Statistics
-	//first validate if user exist and is inside of room
-	result := service.db.Where("user_id = ?", currentUser).Where("room_id = ?", roomName).Find(&user)
+// Room score for one user = sum of their round scores in this room
+func (service *Statistics) GetRoomScore(userID string, roomID string) (UserStatistics, error) {
+	var total float64
+	result := service.db.Model(&models.Statistics{}).
+		Select("COALESCE(SUM(score), 0)").
+		Where("user_id = ? AND room_id = ?", userID, roomID).
+		Scan(&total)
 	if result.Error != nil {
 		return UserStatistics{}, result.Error
 	}
+	return UserStatistics{total}, nil
+}
 
-	//user exist lets find their score
-	return UserStatistics{user.TotalScore}, nil
-
+// Room score for every user in the room, highest first
+func (service *Statistics) GetRoomScores(roomID string) ([]RoomScoreEntry, error) {
+	entries := []RoomScoreEntry{}
+	result := service.db.Model(&models.Statistics{}).
+		Select("user_id AS user_auth_id, SUM(score) AS score").
+		Where("room_id = ?", roomID).
+		Group("user_id").
+		Order("score DESC").
+		Scan(&entries)
+	if result.Error != nil {
+		return nil, result.Error
+	}
+	return entries, nil
 }

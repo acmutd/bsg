@@ -189,7 +189,9 @@ func (service *RoomService) FindRoomByID(roomID string) (*models.Room, error) {
 			Message:    "roomID could not be parsed",
 		}
 	}
-	result := service.db.Preload("Rounds").Where("ID = ?", uuid).Limit(1).Find(&room)
+	result := service.db.Preload("Rounds", func(db *gorm.DB) *gorm.DB {
+		return db.Order("id ASC") // callers take Rounds[len-1] as the current round, so the order has to be guaranteed
+	}).Where("ID = ?", uuid).Limit(1).Find(&room)
 	if result.Error != nil {
 		return nil, result.Error
 	}
